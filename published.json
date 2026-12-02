@@ -1091,5 +1091,17 @@
       "Human-written only",
       "Decide case by case"
     ]
+  },
+  "topic:the-scariest-ai-output-is-not-the-one-that-is-wrong-it-is-the-one-that-is-confid": {
+    "status": "published",
+    "type": "post",
+    "source": "topic",
+    "timestamp": "2026-12-02T07:27:50.960437+00:00",
+    "title": "The scariest AI output is not the one that is wrong. It is the one that is confidently, plausibly wrong, and why every AI feature I ship has to admit what it does not know",
+    "image_url": "",
+    "linkedin_post_id": "urn:li:share:7533794038613942274",
+    "topic": "The scariest AI output is not the one that is wrong. It is the one that is confidently, plausibly wrong, and why every AI feature I ship has to admit what it does not know",
+    "post": "The dangerous AI answer looked completely reasonable.\n\nI was wiring up a portfolio concierge on a single Cloudflare Worker, and the scary case was not a crash.\n\nIt was a clean, fluent answer about my work that sounded true enough for a recruiter to believe.\n\nThe stack was boring on purpose: POST /api/chat, bge-base-en-v1.5 embeddings, Cloudflare Vectorize, Llama 3.3 70B on Workers AI, and a small corpus pulled from my own site.\n\nBut even with RAG, the model still wanted to be helpful when the retrieved context was weak.\n\nI had already seen the same pattern elsewhere.\n\nMy AI blog writer produced structured JSON exactly as asked, but bulk AI-generated posts still got the site de-indexed: indexed pages fell from 88 to 25 in one day, impressions went to zero, and 72 URLs sat in \u201cDiscovered, currently not indexed.\u201d\n\nThat was the turn for me.\n\nA schema proves the model followed the shape. It does not prove the answer deserves to exist.\n\nSo I stopped treating \u201cvalid output\u201d as the finish line.\n\nFor the portfolio concierge, retrieval takes the top 5 chunks from Vectorize using cosine similarity. If the best score is below 0.55, the endpoint refuses with an honest \u201coutside my grounded context\u201d message instead of guessing.\n\nI also cap context at 6000 characters and return traces: vector search time, top score, chunk count, and guardrail result. The terminal UI renders those steps because I want the uncertainty visible, not hidden behind a smooth paragraph.\n\nI used the same boundary in my outreach drafter. The prompt has an explicit allowlist of my real stack, and a job description\u2019s technologies are not allowed to be mirrored back as experience.\n\nIt only returns a draft. A human still sends it.\n\n- JSON mode is structure, not truth.\n\n- RAG needs a refusal path, not just citations.\n\n- If an AI feature can affect trust, show its uncertainty somewhere engineers can inspect.\n\nWhere do you draw the line between \u201canswer with caveats\u201d and \u201crefuse to answer\u201d in AI features?\n\n#AIEngineering #RAG #LLM #TypeScript #CloudflareWorkers #VectorSearch #MERN #ResponsibleAI\n\nMore of how I build this, with the code: https://yk.streamerosai.com/?utm_source=linkedin&utm_medium=social&utm_campaign=auto-pipeline",
+    "has_image": true
   }
 }
