@@ -24,7 +24,6 @@
 # Held until Wed 18 Nov 2026 (a full-post slot), then it goes out first.
 # Poll slot on 17 Nov takes the opinion topic; the 200-applications story follows as a full post.
 # ---- Series 0a: AI opinions and hot takes (genuinely held, Claude Code is the real daily tool)
-Most of my 200-plus job applications never reached a human. So I stopped polishing the resume and built a portfolio a recruiter can question instead | https://yk.streamerosai.com/hire/ | Ask it something yourself
 An AI wrote most of my last ten blog drafts. The one thing it still cannot do is the actual reason anyone gets hired | https://yk.streamerosai.com/hire/ | What I look for instead
 #
 # ---- Series 0b: the de-indexing crash, honestly, as the setback-and-recovery story it actually was

@@ -1126,5 +1126,17 @@
     "post": "I don't fear useEffect.\n\nI fear the dependency array becoming a group chat.\n\nOne memo, two callbacks, and suddenly the app is rendering like it's mining crypto.\n\nAt some point I stop debugging and start negotiating.\n\nWhat's the smallest React change that created your loudest incident?\n\n#React #MERN #JavaScript #WebDevelopment\n\nMore of how I actually build this: https://yk.streamerosai.com/?utm_source=linkedin&utm_medium=social&utm_campaign=meme",
     "linkedin_post_id": "urn:li:share:7536182958685073409",
     "has_image": true
+  },
+  "topic:most-of-my-200-plus-job-applications-never-reached-a-human-so-i-stopped-polishin": {
+    "status": "published",
+    "type": "post",
+    "source": "topic",
+    "timestamp": "2026-12-10T00:30:50.983064+00:00",
+    "title": "Most of my 200-plus job applications never reached a human. So I stopped polishing the resume and built a portfolio a recruiter can question instead",
+    "image_url": "",
+    "linkedin_post_id": "urn:li:share:7536588200555753472",
+    "topic": "Most of my 200-plus job applications never reached a human. So I stopped polishing the resume and built a portfolio a recruiter can question instead",
+    "post": "My resume kept disappearing before a human saw it.\n\nI spent mid-2024 onward doing the thing everyone says to do: tune the resume, tailor the cover note, apply, wait.\n\nMore than 200 applications later, most ended as silence or automated rejection. A handful became real interview loops, including one that reached L2 and another where the rejection said the conversations were thoughtful and clear.\n\nThat was the part that messed with me. When I got in the room, I could explain the work; the problem was getting a room.\n\nSo I stopped treating the resume as the whole interface. A PDF is static, and static is easy to filter, skim, misread, or never open.\n\nI built a portfolio concierge recruiters can question directly. Not a chatbot pretending to know everything, just a grounded way to ask about my work and get answers from the material I actually wrote.\n\nThe important design choice was refusal. If the answer is outside the portfolio, it says so instead of inventing a polished lie.\n\nThat felt closer to how I want to be evaluated: ask me what I built, what tradeoffs I made, where the edges are, and whether the evidence holds up.\n\n- If the funnel ignores your resume, change the interface.\n\n- A portfolio should answer questions, not just display screenshots.\n\n- Refusal is a feature when trust matters.\n\nWhat would you want a candidate\u2019s portfolio to answer before the first call?\n\n#JobSearch #SoftwareEngineering #MERNStack #AIEngineering #Portfolio #Recruiting #OpenToWork\n\nAsk it something yourself: https://yk.streamerosai.com/hire/?utm_source=linkedin&utm_medium=social&utm_campaign=auto-pipeline",
+    "has_image": true
   }
 }
