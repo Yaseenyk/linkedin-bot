@@ -24,7 +24,6 @@
 # Held until Wed 18 Nov 2026 (a full-post slot), then it goes out first.
 # Poll slot on 17 Nov takes the opinion topic; the 200-applications story follows as a full post.
 # ---- Series 0a: AI opinions and hot takes (genuinely held, Claude Code is the real daily tool)
-An AI wrote most of my last ten blog drafts. The one thing it still cannot do is the actual reason anyone gets hired | https://yk.streamerosai.com/hire/ | What I look for instead
 #
 # ---- Series 0b: the de-indexing crash, honestly, as the setback-and-recovery story it actually was
 My site's indexed pages went from 88 to 25 in a single day. Here is exactly what I did in the 48 hours after | https://yk.streamerosai.com/blog/zero-dollar-content-engine/ | The full story

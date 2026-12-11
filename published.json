@@ -1138,5 +1138,23 @@
     "topic": "Most of my 200-plus job applications never reached a human. So I stopped polishing the resume and built a portfolio a recruiter can question instead",
     "post": "My resume kept disappearing before a human saw it.\n\nI spent mid-2024 onward doing the thing everyone says to do: tune the resume, tailor the cover note, apply, wait.\n\nMore than 200 applications later, most ended as silence or automated rejection. A handful became real interview loops, including one that reached L2 and another where the rejection said the conversations were thoughtful and clear.\n\nThat was the part that messed with me. When I got in the room, I could explain the work; the problem was getting a room.\n\nSo I stopped treating the resume as the whole interface. A PDF is static, and static is easy to filter, skim, misread, or never open.\n\nI built a portfolio concierge recruiters can question directly. Not a chatbot pretending to know everything, just a grounded way to ask about my work and get answers from the material I actually wrote.\n\nThe important design choice was refusal. If the answer is outside the portfolio, it says so instead of inventing a polished lie.\n\nThat felt closer to how I want to be evaluated: ask me what I built, what tradeoffs I made, where the edges are, and whether the evidence holds up.\n\n- If the funnel ignores your resume, change the interface.\n\n- A portfolio should answer questions, not just display screenshots.\n\n- Refusal is a feature when trust matters.\n\nWhat would you want a candidate\u2019s portfolio to answer before the first call?\n\n#JobSearch #SoftwareEngineering #MERNStack #AIEngineering #Portfolio #Recruiting #OpenToWork\n\nAsk it something yourself: https://yk.streamerosai.com/hire/?utm_source=linkedin&utm_medium=social&utm_campaign=auto-pipeline",
     "has_image": true
+  },
+  "topic:an-ai-wrote-most-of-my-last-ten-blog-drafts-the-one-thing-it-still-cannot-do-is-": {
+    "status": "published",
+    "type": "poll",
+    "source": "topic",
+    "timestamp": "2026-12-11T02:58:51.390166+00:00",
+    "title": "An AI wrote most of my last ten blog drafts. The one thing it still cannot do is the actual reason anyone gets hired",
+    "image_url": "",
+    "linkedin_post_id": "urn:li:ugcPost:7536987838198915074",
+    "topic": "An AI wrote most of my last ten blog drafts. The one thing it still cannot do is the actual reason anyone gets hired",
+    "commentary": "AI can write drafts. It cannot manufacture proof.\n\nI learned that with my AI blog writer: GitHub Actions plus OpenAI structured outputs made publishing easy, then bulk AI posts got the site de-indexed from 88 pages to 25 in one day and impressions went to zero.\n\nThe recovery was not better prompting. It was shrinking the corpus back to first-hand work.\n\n#AIEngineering #TechnicalWriting #DeveloperPortfolio #SEO #OpenAI #GitHubActions #SoftwareEngineering\n\nWhat I look for instead: https://yk.streamerosai.com/hire/?utm_source=linkedin&utm_medium=social&utm_campaign=auto-pipeline",
+    "question": "Where should AI stop in a developer content pipeline?",
+    "options": [
+      "Drafts from real work",
+      "Grounded RAG answers",
+      "Human-only writing",
+      "Full auto-publish"
+    ]
   }
 }
