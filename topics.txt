@@ -26,7 +26,6 @@
 # ---- Series 0a: AI opinions and hot takes (genuinely held, Claude Code is the real daily tool)
 #
 # ---- Series 0b: the de-indexing crash, honestly, as the setback-and-recovery story it actually was
-I reached the second-round discussion at a large enterprise software company and still did not get the offer. What a near miss says about how hiring really works
 I automated my content pipeline so well it broke Google's trust in my site. The fix was not smarter automation. It was less of it
 Impressions hit zero overnight. Every instinct said publish more to compensate. The fix was the opposite
 A computer science degree in 2021, a bootcamp after it, and 200 applications later: the thing that kept me employable was none of the three | https://yk.streamerosai.com/projects/ | See what I shipped instead
