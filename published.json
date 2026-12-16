@@ -1156,5 +1156,17 @@
       "Human-only writing",
       "Full auto-publish"
     ]
+  },
+  "topic:my-site-s-indexed-pages-went-from-88-to-25-in-a-single-day-here-is-exactly-what-": {
+    "status": "published",
+    "type": "post",
+    "source": "topic",
+    "timestamp": "2026-12-16T04:38:17.361951+00:00",
+    "title": "My site's indexed pages went from 88 to 25 in a single day. Here is exactly what I did in the 48 hours after",
+    "image_url": "",
+    "linkedin_post_id": "urn:li:share:7538824798920110080",
+    "topic": "My site's indexed pages went from 88 to 25 in a single day. Here is exactly what I did in the 48 hours after",
+    "post": "Google dropped 63 of my pages overnight.\n\nI opened Search Console and the indexed count had gone from 88 to 25 in a single day, from 2026-07-10 to 2026-07-11.\n\nImpressions went to zero, and 72 URLs were sitting in that especially annoying limbo: \u201cDiscovered, currently not indexed.\u201d\n\nThe site itself was not exotic. MERN, TypeScript, Next.js, some Python automation, and a GitHub Actions pipeline that could publish AI-written blog posts from OpenAI structured outputs.\n\nThe schema was strict: title, description, tags, keywords, takeaways, body. No SEO field could be skipped, which made the failure feel even more insulting.\n\nMy first instinct was to look for a technical indexing bug.\n\nBut the ugly answer was simpler: the pipeline had done exactly what I built it to do. It produced too much content that was structurally valid but not grounded enough in first-hand work.\n\nThat was the turn for me.\n\nI stopped treating this like a sitemap problem and started treating it like a trust problem.\n\nIn the next 48 hours, I disabled the AI blog schedule instead of feeding Google more URLs.\n\nThen I shrank the corpus back toward pages I could actually defend: systems I had shipped, tradeoffs I had made, and details from my own work like the Cloudflare Worker RAG portfolio, the MCP server, IntegrateX, streamerOS, and the automation behind the site itself.\n\nThe fix was not \u201cbetter prompts.\u201d\n\nThe fix was removing the incentive for the machine to fill space. Structured outputs helped the pipeline stay well-formed, but they did not make weak content worth indexing.\n\nA crawler can forgive messy HTML faster than it can forgive a site that looks like it is manufacturing pages just because the cron job fired.\n\n- If impressions fall to zero, stop publishing before you start tweaking.\n\n- \u201cValid page\u201d and \u201cindex-worthy page\u201d are not the same thing.\n\n- Automation should amplify first-hand work, not replace the reason the page exists.\n\nWhat is the first thing you check when indexed pages suddenly collapse?\n\n#TechnicalSEO #NextJS #AIContent #SearchConsole #MERNStack #Automation #IndieHacker\n\nThe full story: https://yk.streamerosai.com/blog/zero-dollar-content-engine/?utm_source=linkedin&utm_medium=social&utm_campaign=auto-pipeline",
+    "has_image": true
   }
 }
