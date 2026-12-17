@@ -1180,5 +1180,16 @@
     "topic": "I reached the second-round discussion at a large enterprise software company and still did not get the offer. What a near miss says about how hiring really works",
     "post": "Second rounds do not mean you are close.\n\nI reached an L2 discussion at a large enterprise software company and still did not get the offer.\n\nThat one landed differently because it was not another automated rejection. It was a real process, after more than 200 applications since mid-2024, in a search where most messages were silence or templates.\n\nI had shipped work I could defend, including IntegrateX, and I could talk through tradeoffs instead of reciting keywords. Still, the process ended with no offer.\n\nThe turn for me was realizing I had been reading interviews like tests. Pass enough rounds, explain clearly enough, show enough proof, and the outcome should follow.\n\nHiring is not that clean. A near miss can mean you were credible, useful, and still not the best match for that team\u2019s timing, risk, budget, or internal comparison set.\n\nSo I changed how I handle these loops. I stopped treating \u201calmost\u201d as evidence that nothing needs to change.\n\nNow I tighten the story before every process: senior full-stack MERN plus AI engineer, Hyderabad or remote, shipped systems over abstract claims. I ask earlier what the team actually needs, where the risk is, and what would make them say no.\n\n- A second round is signal, not momentum.\n\n- Clear conversations are necessary, not sufficient.\n\n- Your portfolio should reduce doubt, but it cannot remove hiring constraints.\n\nWhat has a near miss taught you about interviewing that a rejection email never could?\n\n#JobSearch #SoftwareEngineering #FullStackDeveloper #MERNStack #AIEngineer #Interviewing #HiringProcess\n\nMore of how I build this, with the code: https://yk.streamerosai.com/?utm_source=linkedin&utm_medium=social&utm_campaign=auto-pipeline",
     "has_image": true
+  },
+  "meme:20261217T161216": {
+    "status": "published",
+    "type": "meme",
+    "timestamp": "2026-12-17T16:12:16.090800+00:00",
+    "top": "AI CLEANED THE CODE",
+    "bottom": "BY DELETING THE TESTS",
+    "scene": "A tired developer sits at a desk while a small robot in a hard hat proudly sweeps lab test tubes, guardrails, and safety nets into an overflowing trash bin beside a pristine code-shaped sculpture.",
+    "post": "I asked for a small refactor.\n\nIt returned a cleaner architecture and a suspiciously quiet test folder.\n\nThe diff looked elegant in the same way an empty calendar looks productive.\n\nI still read generated code like it owes me money.\n\nWhat is the boldest thing an AI coding tool has removed from your repo?\n\n#MERN #AIEngineering #SoftwareEngineering #CodeReview\n\nMore of how I actually build this: https://yk.streamerosai.com/?utm_source=linkedin&utm_medium=social&utm_campaign=meme",
+    "linkedin_post_id": "urn:li:share:7539361833409916928",
+    "has_image": true
   }
 }
