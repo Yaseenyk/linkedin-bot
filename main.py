@@ -41,6 +41,10 @@ JOB_SEARCH = re.compile(
 )
 
 
+# The last line of a meme or a topic post. No link: the goal is reach, and readers who want more find the portfolio on the profile.
+FOLLOW_CTA = "Follow for more on shipping AI features in real products."
+
+
 def is_job_search(text):
     return bool(JOB_SEARCH.search(text or ""))
 
@@ -137,7 +141,7 @@ def parse_topic(raw_topic):
     text = parts[0]
     url = parts[1] if len(parts) > 1 and parts[1] else PORTFOLIO_URL
     cta_label = parts[2] if len(parts) > 2 and parts[2] else "More of how I build this, with the code"
-    return {"text": text, "url": url, "cta_label": cta_label}
+    return {"text": text, "url": url, "cta_label": cta_label, "linked": len(parts) > 1 and bool(parts[1])}
 
 
 def topic_key(raw_topic):
@@ -266,6 +270,7 @@ FACTS = """VERIFIED FACTS ABOUT THE AUTHOR'S OWN SYSTEMS (the only first-person 
 - Propose-then-confirm: in Sable, a local-first finance agent (SQLite on device, OpenAI function calling, React Native), the model only proposes a database write and the person confirms it; nothing is committed by the model.
 - LinkedIn pipeline (this bot): Python on GitHub Actions, no server. Queue and topics are text files, state is a JSON file committed back to the repo. Posts come from OpenAI in JSON mode; the post format is chosen by code on a fixed cycle (work posts and memes) because the model over-produced polls when allowed to choose. Cover images are generated in two passes: a text model writes an art-director brief, then the image model renders it; the result is re-encoded through Pillow to drop C2PA metadata, which LinkedIn otherwise surfaces as a badge. The article link was once posted as a first comment to dodge link demotion; the comment step was unreliable so the link went back into the body.
 - AI blog writer: GitHub Actions plus OpenAI structured outputs with a strict JSON schema (title, description, tags, keywords, takeaways, body) so no SEO field can be skipped. Its schedule was disabled after bulk AI-generated posts got the site de-indexed: indexed pages fell from 88 to 25 in one day (2026-07-10 to 2026-07-11), impressions went to zero, and 72 URLs sat in "Discovered, currently not indexed". Recovery meant shrinking the corpus to first-hand work, not publishing more.
+- Fallbacks: the LinkedIn pipeline walks a list of image models and moves to the next when one is unavailable or refuses; a meme that cannot be drawn becomes a regular post instead of blocking the schedule. The portfolio's AI runs on an open model (Llama 3.3 70B on Workers AI) with open embeddings (bge-base-en-v1.5), inside the free tier.
 - IntegrateX: a React Flow workflow engine whose schema-aware serialization adapter cut graph payloads by 94%. This is the only performance number the author ever cites.
 - streamerOS: desktop cockpit for streamers (real-time chat ingestion, telemetry, OBS automation).
 - Path Saathi: a client LMS taken from a Monday MVP brief to a working platform live on a dev environment the next day. No other delivery-time claims exist.
@@ -346,7 +351,7 @@ Write it as a SHORT STORY with a clear arc, not a listicle and not an announceme
 
 6. QUESTION: One genuine question inviting the reader's own experience or opinion. This is what earns comments. One line.
 
-7. HASHTAGS: 5 to 8 targeted hashtags on their own line, mixing broad and niche.
+7. HASHTAGS: 3 to 5 targeted hashtags on their own line, mixing broad and niche.
 
 8. CTA: Append this exact line, unchanged, as the final line:
 {cta}
@@ -360,7 +365,7 @@ STORY RULES (never break these):
 
 == FORMAT B: poll ==
 Return: {{"type": "poll", "commentary": "<intro text>", "question": "<poll question>", "options": ["<opt1>", "<opt2>", ...]}}
-- "commentary": a short, LinkedIn-native intro that opens with the SAME kind of scroll-stopping hook as FORMAT A (12 words max, tension or curiosity, on its own line), then 1-2 sentences of real context framing the trade-off, then 5-8 hashtags on their own line, then the CTA line "{cta}". Same whitespace-rich, mobile-friendly style, and the same honesty rules: never invent an incident or a metric.
+- "commentary": a short, LinkedIn-native intro that opens with the SAME kind of scroll-stopping hook as FORMAT A (12 words max, tension or curiosity, on its own line), then 1-2 sentences of real context framing the trade-off, then 3-5 hashtags on their own line, then the CTA line "{cta}". Same whitespace-rich, mobile-friendly style, and the same honesty rules: never invent an incident or a metric.
 - "question": the poll question itself, a focused technical question. MAX 140 characters.
 - "options": 3 to 4 distinct, mutually exclusive answer choices. Each option short (ideally under 30 characters). Make them real, defensible positions an engineer would pick between.
 
@@ -657,6 +662,7 @@ Theme pool (pick ONE angle, be specific, not generic):
 - LLMs inside a MERN app: RAG that answers confidently from the wrong chunk, embeddings that match on vibes, "the model said it was done", JSON that was almost JSON, token bills, prompt tweaks as "architecture".
 - React / Node / MongoDB life: useEffect dependency arrays, "works on my machine" in a Docker world, aggregation pipelines at 2am, npm install doubling the repo size, Express error handlers that swallow everything, TypeScript 'any' as a lifestyle.
 - AI coding tools: the confident refactor that deleted the tests, "let me fix that" for the fifth time, reviewing 800 generated lines, agents that run the whole test suite to change one string.
+- This month in AI (Dec 2026, what engineers are arguing about): open-weight versus closed models, everyone tired of AI-made content, the token bill arriving, a model refusing an ordinary task, prompt injection hiding in a "harmless" update, vibe-coded code meeting production. Joke about the situation, never name a company or a model release.
 - Team and work life: the Friday deploy, the standup that could have been a message, code review on a 2,000-line PR, on-call at 3am, the ticket that was "just a small change".
 
 Return ONLY a JSON object:
@@ -929,7 +935,8 @@ def _save_preview(name, text, image):
 
 
 def publish_meme(published):
-    cta = f"More of how I actually build this: {with_utm(PORTFOLIO_URL, 'meme')}"
+    # Reach first (22 Dec 2026): posts with an outside link are widely reported to be shown to fewer people, so memes carry no link.
+    cta = FOLLOW_CTA
     meme = generate_meme(published, cta)
     if not meme["image"]:
         # A meme without its picture is just a confusing sentence. Skip the
@@ -968,7 +975,8 @@ def publish_technical(published, want_poll):
         parsed = parse_topic(source["topic"])
         title = parsed["text"]
         material = f"TOPIC: {title}\n\n{FACTS}"
-        cta = f"{parsed['cta_label']}: {with_utm(parsed['url'])}"
+        # a topic with its own link keeps it; every other topic post ends with the follow line, no link (reach first, 22 Dec 2026)
+        cta = f"{parsed['cta_label']}: {with_utm(parsed['url'])}" if parsed["linked"] else FOLLOW_CTA
         key = topic_key(source["topic"])
         image_url = ""
     else:
