@@ -28,14 +28,11 @@
 # ---- Series 0b: the de-indexing crash, honestly, as the setback-and-recovery story it actually was
 I automated my content pipeline so well it broke Google's trust in my site. The fix was not smarter automation. It was less of it
 Impressions hit zero overnight. Every instinct said publish more to compensate. The fix was the opposite
-A computer science degree in 2021, a bootcamp after it, and 200 applications later: the thing that kept me employable was none of the three | https://yk.streamerosai.com/projects/ | See what I shipped instead
-What kept me going through two years of automated rejections and unanswered referrals was not motivation. It was shipping something every month
 What watching a site get de-indexed taught me about the difference between content that fills a feed and content that earns one
 #
 # ---- Series 0c: the solo-builder path (5 products, 12 months, no team) as a career narrative, not an announcement
 I shipped 5 products solo in 12 months. No team, no funding, no roadmap I did not write myself | https://yk.streamerosai.com/products/ | What that actually looked like, week to week
 Nobody warns you that the hardest part of building alone is not writing the code. It is deciding what not to build next
-Nobody hands a solo builder a senior title, so I built a portfolio a recruiter could actually interrogate instead of asking for one | https://yk.streamerosai.com/hire/ | Talk to it yourself
 Nobody gives a solo builder a performance review, so I built one: an MCP server that lets Claude ask what I actually shipped, and check it against the code | https://yk.streamerosai.com/products/linkedin-pipeline/
 What shipping streamerOS, FitRank, SpotAI and two more in a year taught me about the difference between fast and sloppy | https://yk.streamerosai.com/projects/
 #
@@ -45,15 +42,11 @@ The cheapest way to catch a bad AI answer before your user does: make the model 
 I stopped asking "did the AI pass the test" and started asking "did it quietly change the test to pass". That question catches more bugs
 The config decision that actually decides whether your AI feature stays free or starts costing real money: the context budget, not the model you picked
 #
-# ---- Series 0e: hiring and career opinions (judgment, not a fabricated incident)
-"5 years experience with a 2-year-old framework" is the line in a job post that tells me more about the company than the role
-If I were hiring a senior engineer in 2026, here is the interview question I would ask instead of a leetcode puzzle | https://yk.streamerosai.com/hire/
-A resume tells you what someone did. It cannot be interrogated. That is the actual reason I rebuilt mine as something you can question instead of read | https://yk.streamerosai.com/products/linkedin-pipeline/ | Ask it something yourself
+# ---- Series 0e (hiring and career opinions) removed 22 Dec 2026: the author got a job; no job-search posts any more
 #
 # ---- Series 1: AI inside the MERN stack (from the shipped concierge/bot code)
 Let the code pick the format, not the model: why my LinkedIn pipeline chooses story, poll or meme on a fixed cycle after the model over-produced polls
 Two-pass image generation for a content pipeline: a text model writes the art-director brief, gpt-image-1 renders it, Pillow strips the C2PA metadata LinkedIn would badge
-Allowlist prompting: how my outreach drafter is forbidden from mirroring a job description's stack back as my experience, and why a draft is never auto-sent
 What bulk AI-generated content did to my site: indexed pages fell from 88 to 25 in one day, impressions hit zero, and the fix was fewer, first-hand posts
 An AI agent that proposes and a human that commits: the review-and-confirm boundary on every database write in Sable, a local-first finance agent in React Native
 #
@@ -77,7 +70,6 @@ Streaming LLM tokens from Node to a React UI: the proxy and backpressure details
 Caching LLM responses by meaning rather than by string: when semantic caching pays for itself on a Node API
 Token budgets as an engineering constraint: how I size context, cap output and keep an AI feature on a free tier
 The art-director pattern: putting a cheap text model in front of an expensive image model to get specific results
-Vision models for boring work: OCR of a job-post screenshot into structured fields, and the fields I refuse to trust
 Prompt injection through retrieved content: the attack surface a RAG endpoint opens in a MERN app and the guards I'd put first
 Evaluating a RAG feature without a benchmark team: the handful of fixed questions I run after every re-index
 #
@@ -91,10 +83,9 @@ Static export in Next.js is still underrated: how a portfolio ships from GitHub 
 TanStack Start versus Next.js for a new SaaS: type-safe routing as the deciding factor, and when it is not enough
 Bun in development, Node in production: the split that makes sense to me and the risk a team takes if it stops there
 Express 5 in an existing codebase: async error handling and ReDoS fixes, and the middleware assumptions that break
-TypeScript strictness as a hiring signal: why a strict tsconfig tells me more about a team than their framework choice
+TypeScript strictness as a team signal: why a strict tsconfig tells me more about a codebase than its framework choice
 #
-# ---- Series 5: shipping, pipelines and the job market for MERN engineers
-MERN alone is not enough in 2026: the skills a senior full-stack role actually tests, from TypeScript to deployment to AI integration
+# ---- Series 5: shipping and pipelines for MERN engineers
 Git as a database for a bot: why my autonomous pipelines keep state in a committed JSON file instead of a server
 Why I run content pipelines on GitHub Actions with zero infrastructure, and the limits that would make me move
 Link placement on LinkedIn: moving the article link to the first comment, watching the comment step fail, and moving it back

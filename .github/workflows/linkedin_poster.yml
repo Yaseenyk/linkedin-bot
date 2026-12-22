@@ -2,13 +2,10 @@ name: LinkedIn Poster
 
 on:
   schedule:
-    # Tue/Wed/Thu at 10:00 UTC — three posts a week, not seven.
-    #
-    # Daily posting with ~1 reaction per post trained LinkedIn's algorithm to
-    # treat the audience as uninterested, and reach compounded downward. Fewer,
-    # stronger posts on the highest-engagement weekdays (Tue-Thu; Mon and Fri
-    # are measurably weaker) give each one a real chance to earn distribution.
-    - cron: "0 10 * * 2,3,4"
+    # Mon/Wed/Fri at 10:00 UTC (15:30 IST): owner's choice, 22 Dec 2026, after he got a job.
+    # Three posts a week: two work posts and one meme (SLOT_CYCLE in main.py), no polls, no job-search posts.
+    # (Before: Tue/Wed/Thu; fewer, stronger posts beat daily posting, so it stays at three a week.)
+    - cron: "0 10 * * 1,3,5"
   workflow_dispatch:
 
 env:

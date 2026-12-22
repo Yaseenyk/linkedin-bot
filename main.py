@@ -27,10 +27,22 @@ BLOG_SECTION = "/blog/"
 
 # What each run publishes, by position in the cycle. The index is the number
 # of entries already in published.json, so the cadence is deterministic and
-# survives re-runs. Memes sit between the technical posts on purpose: they
-# travel further than articles and pull people to the profile, where the
-# technical posts do the actual work.
-SLOT_CYCLE = ("post", "post", "meme", "post", "poll")
+# survives re-runs. 22 Dec 2026: the author got a job, so polls and job-search
+# posts stopped; each Mon/Wed/Fri week is two work posts and one meme.
+SLOT_CYCLE = ("post", "meme", "post")
+
+# Job-search material is never published any more (22 Dec 2026): a topic, queued
+# URL or discovered blog post that is about hiring, applications, layoffs or
+# being open to work is skipped.
+JOB_SEARCH = re.compile(
+    r"\b(hire|hiring|hired|job[- ]?search|job[- ]?post|job[- ]?market|job[- ]?applications?|\d+ applications|resume|recruit\w*|"
+    r"interview\w*|layoff|laid[- ]off|open[- ]to[- ]work|rejection\w*|referral\w*|notice period)\b|/hire/|job-search|hire-my-head",
+    re.I,
+)
+
+
+def is_job_search(text):
+    return bool(JOB_SEARCH.search(text or ""))
 
 # --dry-run: generate everything, publish nothing, save nothing. Output goes to
 # preview/ so a draft can be checked before the next scheduled run.
@@ -75,8 +87,8 @@ def _read_lines(path):
 
 
 def read_urls():
-    """urls.txt: listing pages to scan for posts, or direct post URLs."""
-    return _read_lines(URLS_FILE)
+    """urls.txt: listing pages to scan for posts, or direct post URLs. Job-search posts are skipped."""
+    return [u for u in _read_lines(URLS_FILE) if not is_job_search(u)]
 
 
 GATE = re.compile(r"^\[from (\d{4}-\d{2}-\d{2})\]\s*")
@@ -97,6 +109,8 @@ def read_topics():
     for line in _read_lines(TOPICS_FILE):
         m = GATE.match(line)
         if m and m.group(1) > today:
+            continue
+        if is_job_search(_strip_gate(line)):
             continue
         out.append(line)
     return out
@@ -196,7 +210,7 @@ def discover_post_urls(page_url):
         for post_url in discover_post_urls(blog_index):
             if post_url not in posts:
                 posts.append(post_url)
-    return posts
+    return [p for p in posts if not is_job_search(p)]
 
 
 # ---------------------------------------------------------------- OpenAI ---
@@ -249,14 +263,14 @@ FACTS = """VERIFIED FACTS ABOUT THE AUTHOR'S OWN SYSTEMS (the only first-person 
 - Portfolio concierge: a single Cloudflare Worker with a grounded RAG endpoint (POST /api/chat) and an MCP server (POST /mcp). Embeddings use bge-base-en-v1.5 (768 dims), vectors live in Cloudflare Vectorize (cosine), generation uses Llama 3.3 70B on Workers AI. Retrieval takes the top 5 chunks; if the best cosine score is below 0.55 the endpoint refuses with an honest "outside my grounded context" message instead of guessing. Context is capped at 6000 characters. The response includes traces (vector search time and top score, chunk count, guardrail result) that the site's terminal UI renders step by step.
 - Corpus indexing: a script fetches the site's llms-full.txt, splits each article on paragraph boundaries into chunks of about 1400 characters, embeds them in batches of 40 and upserts with stable ids (slug plus chunk index) so re-runs overwrite in place. It runs once a day on a GitHub Actions cron to stay inside the Workers AI free tier.
 - MCP server: hand-written JSON-RPC over Streamable HTTP in plain TypeScript, no SDK. It implements initialize, ping, tools/list and tools/call, returns 202 for notifications, and exposes three tools: search_portfolio, get_products, get_availability. Recruiters can add the URL to Claude and interrogate the portfolio from inside their own AI.
-- Outreach drafter: a passcode-gated endpoint that drafts job-application emails with OpenAI. The prompt carries an explicit allowlist of the author's real stack and a rule that a job description's technologies must never be mirrored back as experience. Optional OCR of a job-post screenshot via a vision model. Returns a draft only; the human sends it. The same propose-then-confirm boundary gates every database write in Sable, a local-first finance agent (SQLite on device, OpenAI function calling, React Native).
-- LinkedIn pipeline (this bot): Python on GitHub Actions, no server. Queue and topics are text files, state is a JSON file committed back to the repo. Posts come from OpenAI in JSON mode; the post format (story, poll, meme) is chosen by code on a fixed cycle because the model over-produced polls when allowed to choose. Cover images are generated in two passes: a text model writes an art-director brief, then the image model renders it; the result is re-encoded through Pillow to drop C2PA metadata, which LinkedIn otherwise surfaces as a badge. The article link was once posted as a first comment to dodge link demotion; the comment step was unreliable so the link went back into the body.
+- Propose-then-confirm: in Sable, a local-first finance agent (SQLite on device, OpenAI function calling, React Native), the model only proposes a database write and the person confirms it; nothing is committed by the model.
+- LinkedIn pipeline (this bot): Python on GitHub Actions, no server. Queue and topics are text files, state is a JSON file committed back to the repo. Posts come from OpenAI in JSON mode; the post format is chosen by code on a fixed cycle (work posts and memes) because the model over-produced polls when allowed to choose. Cover images are generated in two passes: a text model writes an art-director brief, then the image model renders it; the result is re-encoded through Pillow to drop C2PA metadata, which LinkedIn otherwise surfaces as a badge. The article link was once posted as a first comment to dodge link demotion; the comment step was unreliable so the link went back into the body.
 - AI blog writer: GitHub Actions plus OpenAI structured outputs with a strict JSON schema (title, description, tags, keywords, takeaways, body) so no SEO field can be skipped. Its schedule was disabled after bulk AI-generated posts got the site de-indexed: indexed pages fell from 88 to 25 in one day (2026-07-10 to 2026-07-11), impressions went to zero, and 72 URLs sat in "Discovered, currently not indexed". Recovery meant shrinking the corpus to first-hand work, not publishing more.
 - IntegrateX: a React Flow workflow engine whose schema-aware serialization adapter cut graph payloads by 94%. This is the only performance number the author ever cites.
 - streamerOS: desktop cockpit for streamers (real-time chat ingestion, telemetry, OBS automation).
 - Path Saathi: a client LMS taken from a Monday MVP brief to a working platform live on a dev environment the next day. No other delivery-time claims exist.
-- Job search (from the author's own application records, supplied by the author on 2026-11-13): more than 200 job applications since mid-2024, about two and a half years. Most ended in automated rejections or silence, and referral requests often went unanswered. One rejection for a full-stack developer role came after the interview stage, in a message that praised how thoughtful and clear the conversations had been. Another process reached the second-round (L2) discussion at a large enterprise software company and did not end in an offer. Never name a company that interviewed or rejected the author. Through the search the author kept shipping his own projects (streamerOS, IntegrateX, FitRank).
-- Background: Bachelor of Engineering in Computer Science and Engineering, graduated 2021, plus a coding bootcamp afterwards. Earlier paid roles: software developer building backend services, then full-stack engineer. The author was laid off from his full-time role as a senior software developer and architect; his last working day is 30 November 2026. He has no next job lined up and is actively looking, open to work from 1 December 2026. He can join immediately, with no notice period to serve. Never name the employer, never give a reason for the layoff, and never criticise the employer. Mention the layoff or his availability only when the TOPIC itself is about it. Of the 200-plus applications, at least five became real interview processes (say "a handful" or "at least five", never a larger or exact number). The roles he wants: senior full-stack (MERN) plus AI engineer, or AI engineer, in Hyderabad or remote. No other employment, education or job-search details exist; do not add feelings, dates, counts or outcomes beyond these."""
+- Background: Bachelor of Engineering in Computer Science and Engineering, graduated 2021, plus a coding bootcamp afterwards. Earlier paid roles: software developer building backend services, then full-stack engineer, then senior software developer and architect. In December 2026 the author started a new full-time role. Never name any employer, past or present, and never write about the new role's work, clients or codebase.
+- NEVER write about a job search, applications, rejections, interviews, layoffs, being open to work or availability: that chapter is closed (22 Dec 2026)."""
 
 
 def generate_linkedin_content(title, content, cta, want_poll=False, source="article"):
@@ -288,13 +302,9 @@ def generate_linkedin_content(title, content, cta, want_poll=False, source="arti
             "judgment, and never invent an incident, client, employer, date, "
             "outage or metric to fill the gap. The only numbers you may cite "
             "as the author's results are the 94% payload reduction, the "
-            "de-indexing figures and the job-search figures, exactly as given. "
-            "If the TOPIC is about the job search, a rejection, career or "
-            "hiring, the story is about the person, not a system: the friction, "
-            "turn and fix come from the job-search and background facts, "
-            "mention at most one of the author's systems and only as evidence, "
-            "leave out implementation detail, and keep the whole post under "
-            "220 words before the hashtags."
+            "de-indexing figures, exactly as given. "
+            "Never write about a job search, hiring, applications, layoffs or "
+            "being open to work."
         )
         material_label = "Topic and verified facts"
     else:
@@ -647,7 +657,7 @@ Theme pool (pick ONE angle, be specific, not generic):
 - LLMs inside a MERN app: RAG that answers confidently from the wrong chunk, embeddings that match on vibes, "the model said it was done", JSON that was almost JSON, token bills, prompt tweaks as "architecture".
 - React / Node / MongoDB life: useEffect dependency arrays, "works on my machine" in a Docker world, aggregation pipelines at 2am, npm install doubling the repo size, Express error handlers that swallow everything, TypeScript 'any' as a lifestyle.
 - AI coding tools: the confident refactor that deleted the tests, "let me fix that" for the fifth time, reviewing 800 generated lines, agents that run the whole test suite to change one string.
-- Hiring and the job market: "5 years of experience with a 2-year-old framework", take-home assignments, "we are a family", recruiter messages for the wrong stack.
+- Team and work life: the Friday deploy, the standup that could have been a message, code review on a 2,000-line PR, on-call at 3am, the ticket that was "just a small change".
 
 Return ONLY a JSON object:
 {{"top": "<top caption, 3-8 words>", "bottom": "<bottom caption, 3-8 words>", "scene": "<one-sentence wordless cartoon scene that carries the joke visually, no text in the scene>", "text": "<the LinkedIn post body>"}}

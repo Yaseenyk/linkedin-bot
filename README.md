@@ -1,7 +1,7 @@
 # linkedin-bot
 
 Autonomous LinkedIn publisher. Each scheduled run publishes one item: a
-technical story post, a poll, or a meme, on a fixed cycle. Technical posts are
+work post or a meme, on a fixed cycle (polls and job-search posts stopped on 22 Dec 2026). Technical posts are
 written by OpenAI either from a topic in `topics.txt` (grounded in a verified
 facts block about the author's own systems, linking to the portfolio) or from
 an article URL in `urls.txt` (grounded in the scraped article, linking to it).
@@ -12,10 +12,10 @@ is a JSON file, and GitHub Actions is the scheduler.
 
 ## How it works
 
-1. **Slot** — `SLOT_CYCLE` in `main.py` is `post, post, meme, post, poll`.
+1. **Slot** — `SLOT_CYCLE` in `main.py` is `post, meme, post`. Job-search topics, URLs and blog posts are skipped (`is_job_search`).
    The slot is picked by the number of entries already in `published.json`,
    so the cadence is deterministic and survives re-runs.
-2. **Source** — for a post or poll slot, the first unused line of
+2. **Source** — for a post slot, the first unused line of
    `topics.txt` wins. When no topics remain, the bot falls back to `urls.txt`
    (direct post URLs, or listing pages it scans for `/blog/` links).
 3. **State** — `published.json` records every item (keyed by URL, `topic:<slug>`
@@ -48,7 +48,7 @@ actual subject of each post so they read in a busy feed. Do not sync
 
 ```bash
 python main.py --dry-run          # next slot in the cycle
-python main.py --dry-run meme     # force a slot: meme | poll | post
+python main.py --dry-run meme     # force a slot: meme | post
 ```
 
 Dry runs generate everything (text and image) but publish nothing and save
@@ -69,7 +69,7 @@ happens, but only on a run that has something to publish.
 
 ## Schedule
 
-Runs Tue/Wed/Thu at 10:00 UTC via GitHub Actions. Adding a line to
+Runs Mon/Wed/Fri at 10:00 UTC (15:30 IST) via GitHub Actions. Adding a line to
 `topics.txt` or `urls.txt` is the only manual step.
 
 ---
