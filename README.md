@@ -2,7 +2,7 @@
 
 Autonomous LinkedIn publisher. Each scheduled run publishes one item: a
 work post or a meme, on a fixed cycle (polls and job-search posts stopped on 22 Dec 2026). Technical posts are
-written by OpenAI either from a topic in `topics.txt` (grounded in a verified
+written by Gemini (or OpenAI when no Gemini key is set) either from a topic in `topics.txt` (grounded in a verified
 facts block about the author's own systems, linking to the portfolio) or from
 an article URL in `urls.txt` (grounded in the scraped article, linking to it).
 State is committed back to the repo after every run.
@@ -21,7 +21,7 @@ is a JSON file, and GitHub Actions is the scheduler.
 3. **State** — `published.json` records every item (keyed by URL, `topic:<slug>`
    or `meme:<timestamp>`), so a re-run never double-posts. A used topic is
    also removed from `topics.txt`.
-4. **Draft** — OpenAI writes the post in JSON mode under a voice contract
+4. **Draft** — Gemini (default when `GEMINI_API_KEY` is set) or OpenAI writes the post in JSON mode under a voice contract
    that bans LLM tells and forbids invented incidents or metrics. Topic posts
    may only use the `FACTS` block in `main.py`; keep it accurate to the code.
 5. **Image** — technical posts get a two-pass cover: a text model writes an
@@ -58,7 +58,7 @@ nothing. Output lands in `preview/` (gitignored).
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env      # add OPENAI_API_KEY and LINKEDIN_ACCESS_TOKEN
+cp .env.example .env      # add GEMINI_API_KEY (or OPENAI_API_KEY) and LINKEDIN_ACCESS_TOKEN
 python main.py
 ```
 
@@ -81,3 +81,7 @@ solo; architecture teardowns of all of them are at
 
 Available for [architecture reviews, AI integration and custom
 systems](https://yk.streamerosai.com/solutions).
+
+## Model provider (25 Dec 2026)
+
+`GEMINI_API_KEY` set -> Google Gemini (`GEMINI_MODEL`, default `gemini-2.5-flash`); otherwise `OPENAI_API_KEY` -> OpenAI. Text and JSON work on Gemini's free tier. **Image models are closed on the free tier** (quota limit 0), so memes cannot be drawn and that slot is published as a regular post; the cover image on a normal post is skipped (text-only). Enable billing on the Google AI project and both come back with no code change (`GEMINI_IMAGE_MODEL` overrides the image model). Test with `python main.py --dry-run post` (or `meme`).

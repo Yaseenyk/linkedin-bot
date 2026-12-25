@@ -9,7 +9,6 @@ from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlparse
 
 import requests
-from openai import OpenAI
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
@@ -21,6 +20,12 @@ PUBLISHED_FILE = Path("published.json")
 PREVIEW_DIR = Path("preview")
 
 OPENAI_MODEL = "gpt-5.5"
+
+# Which model family writes the posts. GEMINI_API_KEY set -> Google Gemini (the default since 25 Dec 2026, when the OpenAI key stopped
+# working); otherwise OPENAI_API_KEY -> OpenAI as before. GEMINI_MODEL / GEMINI_IMAGE_MODEL override the names.
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_IMAGE_MODELS = [m for m in [os.environ.get("GEMINI_IMAGE_MODEL"), "gemini-2.5-flash-image", "gemini-3.1-flash-image", "gemini-3-pro-image"] if m]
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models"
 
 PORTFOLIO_URL = "https://yk.streamerosai.com/"
 BLOG_SECTION = "/blog/"
@@ -217,14 +222,95 @@ def discover_post_urls(page_url):
     return [p for p in posts if not is_job_search(p)]
 
 
-# ---------------------------------------------------------------- OpenAI ---
+# ---------------------------------------------------------------- model ---
+
+
+def _use_gemini():
+    return bool(os.environ.get("GEMINI_API_KEY", "").strip())
 
 
 def _openai_client():
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set. Add it to your .env file.")
+        raise RuntimeError("Neither GEMINI_API_KEY nor OPENAI_API_KEY is set. Add one to your .env file.")
+    from openai import OpenAI  # only needed on the OpenAI path
+
     return OpenAI(api_key=api_key)
+
+
+def _gemini_call(model, body, timeout=180):
+    """One Gemini generateContent call, retried on rate limits and server errors. Returns the parsed JSON."""
+    import time
+
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    last = None
+    for attempt in range(4):
+        resp = requests.post(
+            f"{GEMINI_API}/{model}:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            json=body,
+            timeout=timeout,
+        )
+        if resp.status_code in (429, 500, 502, 503, 504):
+            last = f"HTTP {resp.status_code}: {resp.text[:200]}"
+            # A free-tier allowance of zero will not clear by waiting: stop at once.
+            if resp.status_code == 429 and "limit: 0" in resp.text:
+                raise RuntimeError(f"Gemini quota is zero for {model} on this key (billing is needed): {resp.text[:160]}")
+            time.sleep(4 * (attempt + 1))
+            continue
+        if not resp.ok:
+            raise RuntimeError(f"Gemini {resp.status_code}: {resp.text[:300]}")
+        return resp.json()
+    raise RuntimeError(f"Gemini kept failing: {last}")
+
+
+# Gemini tends to write posts in all lowercase; the OpenAI posts never did, and the account's voice is plain, normally written English.
+GEMINI_STYLE = (
+    "Write in normal, correctly capitalised English: every sentence starts with a capital letter, the pronoun I is capitalised, and names "
+    "such as GitHub, Cloudflare, LinkedIn, MERN, LLM, RAG, API and SQL are written the usual way. Never write in all lowercase. "
+    "Follow every other instruction in the user's message exactly."
+)
+
+
+def _gemini_text(prompt, json_mode=False):
+    body = {"systemInstruction": {"parts": [{"text": GEMINI_STYLE}]}, "contents": [{"parts": [{"text": prompt}]}]}
+    if json_mode:
+        body["generationConfig"] = {"responseMimeType": "application/json"}
+    data = _gemini_call(GEMINI_MODEL, body)
+    parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    if not text.strip():
+        reason = (data.get("candidates") or [{}])[0].get("finishReason") or (data.get("promptFeedback") or {}).get("blockReason")
+        raise RuntimeError(f"Gemini returned no text (reason: {reason})")
+    return text
+
+
+def _gemini_image(prompt, size):
+    """Render one image with Gemini. Returns the raw image bytes (PNG or JPEG)."""
+    ratio = "1:1" if size == "1024x1024" else "3:2"
+    last = None
+    for model in GEMINI_IMAGE_MODELS:
+        body = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": ratio}},
+        }
+        try:
+            data = _gemini_call(model, body, timeout=240)
+        except Exception as exc:
+            last = exc
+            text = str(exc)
+            if "quota is zero" in text or "not found" in text or "404" in text:
+                print(f"Image model {model} unavailable ({text[:120]}); trying the next.")
+                continue
+            raise
+        for part in ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []:
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                if model != GEMINI_IMAGE_MODELS[0]:
+                    print(f"Image rendered with fallback model {model}.")
+                return base64.b64decode(inline["data"])
+        last = RuntimeError(f"{model} returned no image")
+    raise last or RuntimeError("no Gemini image model available")
 
 
 def _strip_json_fence(text):
@@ -244,7 +330,27 @@ def _ensure_cta(text, cta):
     return f"{text}\n\n{cta}"
 
 
+def _loads_lenient(raw):
+    """json.loads that also accepts raw line breaks inside strings (Gemini writes post text that way). None if it still is not JSON."""
+    try:
+        return json.loads(raw, strict=False)
+    except json.JSONDecodeError:
+        pass
+    # last resort: cut to the outermost braces (text before or after the object)
+    start, end = raw.find("{"), raw.rfind("}")
+    if 0 <= start < end:
+        try:
+            return json.loads(raw[start : end + 1], strict=False)
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
 def _chat_json(prompt):
+    if _use_gemini():
+        raw = _strip_json_fence(_gemini_text(prompt, json_mode=True))
+        data = _loads_lenient(raw)
+        return data, raw
     client = _openai_client()
     response = client.chat.completions.create(
         model=OPENAI_MODEL,
@@ -393,6 +499,9 @@ Title: {title}
         post = data["text"].strip()
     else:
         post = raw
+        # Never publish the model's JSON wrapper as if it were the post (a failed parse once would have).
+        if post.lstrip().startswith(("{", "[")) or '"type"' in post[:40]:
+            raise RuntimeError(f"the model's answer was not usable JSON, so nothing was posted: {raw[:160]!r}")
 
     return {"type": "post", "text": _ensure_cta(post, cta)}
 
@@ -455,6 +564,8 @@ def _image_brief(title, content):
         f"Title: {title}\n\n"
         f"Excerpt:\n{content[:2000]}"
     )
+    if _use_gemini():
+        return _gemini_text(prompt).strip()
     client = _openai_client()
     response = client.chat.completions.create(
         model=OPENAI_MODEL, messages=[{"role": "user", "content": prompt}]
@@ -491,6 +602,8 @@ def _visible_image_models(client):
 
 
 def _render_image(prompt, size="1536x1024"):
+    if _use_gemini():
+        return _gemini_image(prompt, size)
     client = _openai_client()
     last = None
     for model in IMAGE_MODELS:

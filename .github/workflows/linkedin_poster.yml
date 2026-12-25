@@ -32,6 +32,8 @@ jobs:
 
       - name: Run LinkedIn poster
         env:
+          # Gemini is used when this secret is set; OPENAI_API_KEY is the fallback (the old key stopped working in Dec 2026)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         run: python main.py
