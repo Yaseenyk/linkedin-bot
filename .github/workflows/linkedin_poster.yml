@@ -34,6 +34,9 @@ jobs:
         env:
           # Gemini is used when this secret is set; OPENAI_API_KEY is the fallback (the old key stopped working in Dec 2026)
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Free image generation on Cloudflare (image-worker/); set both secrets to get cover images and memes
+          IMAGE_WORKER_URL: ${{ secrets.IMAGE_WORKER_URL }}
+          IMAGE_WORKER_KEY: ${{ secrets.IMAGE_WORKER_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         run: python main.py

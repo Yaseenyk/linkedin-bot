@@ -82,6 +82,18 @@ solo; architecture teardowns of all of them are at
 Available for [architecture reviews, AI integration and custom
 systems](https://yk.streamerosai.com/solutions).
 
-## Model provider (25 Dec 2026)
+## Model provider and images (25 Dec 2026)
 
-`GEMINI_API_KEY` set -> Google Gemini (`GEMINI_MODEL`, default `gemini-2.5-flash`); otherwise `OPENAI_API_KEY` -> OpenAI. Text and JSON work on Gemini's free tier. **Image models are closed on the free tier** (quota limit 0), so memes cannot be drawn and that slot is published as a regular post; the cover image on a normal post is skipped (text-only). Enable billing on the Google AI project and both come back with no code change (`GEMINI_IMAGE_MODEL` overrides the image model). Test with `python main.py --dry-run post` (or `meme`).
+**Text:** `GEMINI_API_KEY` set -> Google Gemini (`GEMINI_MODEL`, default `gemini-2.5-flash`); otherwise `OPENAI_API_KEY` -> OpenAI. Text and JSON work on Gemini's free tier.
+
+**Images, free:** Gemini's image models are closed on the free tier (quota limit 0), so pictures come from Cloudflare Workers AI (FLUX.1 schnell, 10,000 free neurons a day, about 1.9 s per picture) through the private worker in `image-worker/`:
+
+```bash
+cd image-worker
+npx wrangler deploy
+npx wrangler secret put IMAGE_KEY      # any long random string
+```
+
+Then set `IMAGE_WORKER_URL` (the worker address) and `IMAGE_WORKER_KEY` (the same string) in `.env` and as GitHub secrets. Order tried for each picture: Cloudflare worker -> Gemini image models -> OpenAI.
+
+FLUX cannot write: it paints gibberish on screens, notes and signs. So (1) with the worker configured, meme scenes are told to avoid screens, signs and paper, and (2) every Cloudflare picture is checked by Gemini ("any letters or garbled text?") and redrawn up to 3 times; if all three fail, the meme slot is published as a regular post and a cover is skipped. Test with `python main.py --dry-run post` (or `meme`).

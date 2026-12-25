@@ -285,6 +285,85 @@ def _gemini_text(prompt, json_mode=False):
     return text
 
 
+def _worker_image(prompt, size):
+    """Render one image on Cloudflare Workers AI (FLUX.1 schnell, free tier) through the private image-worker/. Returns JPEG bytes.
+
+    FLUX answers a 1024x1024 square. A wide post cover (1536x1024, 3:2) is cut from the middle of it; the style rules already ask for
+    one focal subject with negative space, so the crop keeps the subject.
+    """
+    url = os.environ["IMAGE_WORKER_URL"].strip().rstrip("/") + "/"
+    prompt = prompt[:1900]
+    resp = requests.post(
+        url,
+        headers={"Authorization": f"Bearer {os.environ['IMAGE_WORKER_KEY'].strip()}", "Content-Type": "application/json"},
+        json={"prompt": prompt, "steps": 4},
+        timeout=120,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"image worker answered HTTP {resp.status_code}: {resp.text[:160]}")
+    data = resp.content
+    if size == "1024x1024":
+        return data
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    w, h = img.size
+    new_h = round(w * 2 / 3)
+    top = (h - new_h) // 2
+    buf = io.BytesIO()
+    img.crop((0, top, w, top + new_h)).save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
+
+
+def _image_has_text(image_bytes):
+    """Ask Gemini to look at the picture: True if any letters, words, numbers or code-like marks are visible (readable or garbled).
+
+    FLUX paints gibberish on screens, notes and signs, and a meme or cover with broken text must never be published, so this raises when
+    the check itself cannot run (the caller then publishes without that image).
+    """
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("no GEMINI_API_KEY to check the picture for text")
+    body = {
+        "contents": [
+            {
+                "parts": [
+                    {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(image_bytes).decode("ascii")}},
+                    {
+                        "text": "Look closely at this picture. Does it contain ANY letters, words, numbers, code, symbols that look like writing, "
+                        "or a signature or watermark, whether readable or garbled? Tiny text counts. Answer with JSON only: "
+                        '{"has_text": true or false, "where": "short note"}'
+                    },
+                ]
+            }
+        ],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+    data = _gemini_call(GEMINI_MODEL, body, timeout=90)
+    parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+    verdict = _loads_lenient("".join(p.get("text", "") for p in parts if not p.get("thought")))
+    if not isinstance(verdict, dict) or "has_text" not in verdict:
+        raise RuntimeError("the text check gave no clear answer")
+    if verdict["has_text"]:
+        print(f"Picture rejected, it shows text ({str(verdict.get('where', ''))[:80]}).")
+    return bool(verdict["has_text"])
+
+
+def _worker_image_clean(prompt, size, tries=3):
+    """A Cloudflare picture that Gemini confirms has no text; a fresh one each try (FLUX varies every call)."""
+    for attempt in range(1, tries + 1):
+        image = _worker_image(prompt, size)
+        if not _image_has_text(image):
+            if attempt > 1:
+                print(f"Clean picture on try {attempt}.")
+            return image
+    raise RuntimeError(f"all {tries} pictures had text in them")
+
+
+def _worker_configured():
+    return bool(os.environ.get("IMAGE_WORKER_URL", "").strip() and os.environ.get("IMAGE_WORKER_KEY", "").strip())
+
+
 def _gemini_image(prompt, size):
     """Render one image with Gemini. Returns the raw image bytes (PNG or JPEG)."""
     ratio = "1:1" if size == "1024x1024" else "3:2"
@@ -602,6 +681,12 @@ def _visible_image_models(client):
 
 
 def _render_image(prompt, size="1536x1024"):
+    # Order: Cloudflare FLUX (free, private worker) -> Gemini image models (need billing) -> OpenAI.
+    if _worker_configured():
+        try:
+            return _worker_image_clean(prompt, size)
+        except Exception as exc:
+            print(f"Cloudflare image worker failed ({exc}); trying the next image source.")
     if _use_gemini():
         return _gemini_image(prompt, size)
     client = _openai_client()
@@ -769,6 +854,14 @@ def generate_meme(published, cta):
         if avoid
         else ""
     )
+    # The Cloudflare image model cannot write: any screen, note or sign in the scene comes out as gibberish. Steer the joke to body language and objects.
+    no_text_carriers = (
+        "- The picture is drawn by a model that cannot write. Put NO screens, monitors, laptops, phones, whiteboards, sticky notes, signs, "
+        "posters, books, papers or documents in the scene. Carry the joke with the character's face and body language and with physical objects "
+        "(cardboard boxes, tools, cables, animals, furniture, weather, machines with dials)."
+        if _worker_configured()
+        else ""
+    )
     prompt = f"""You write developer memes for a senior MERN + AI engineer's LinkedIn. The audience is working full-stack and AI engineers. The humour is dry, specific and knowing - the kind that makes an engineer tag a colleague - never cringe, never corporate, never cruel.
 
 Theme pool (pick ONE angle, be specific, not generic):
@@ -784,6 +877,7 @@ Return ONLY a JSON object:
 Rules:
 - The top/bottom captions must make sense WITHOUT the post text and the joke must land in under two seconds.
 - "scene" describes what is DRAWN: characters, expressions, objects, situation. It must never contain words that should appear in the image.
+{no_text_carriers}
 - "text": 3-6 short lines of commentary in first person, dry and relatable, each on its own line with a blank line between. End with one genuine one-line question that invites the reader's own story. Then 3-5 hashtags on one line. Then append this exact line, unchanged, as the final line:
 {cta}
 - No invented statistics, no named companies or real people, no punching down, no emoji.
