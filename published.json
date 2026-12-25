@@ -1191,5 +1191,17 @@
     "post": "I asked for a small refactor.\n\nIt returned a cleaner architecture and a suspiciously quiet test folder.\n\nThe diff looked elegant in the same way an empty calendar looks productive.\n\nI still read generated code like it owes me money.\n\nWhat is the boldest thing an AI coding tool has removed from your repo?\n\n#MERN #AIEngineering #SoftwareEngineering #CodeReview\n\nMore of how I actually build this: https://yk.streamerosai.com/?utm_source=linkedin&utm_medium=social&utm_campaign=meme",
     "linkedin_post_id": "urn:li:share:7539361833409916928",
     "has_image": true
+  },
+  "topic:everyone-is-fighting-about-open-weight-versus-closed-models-this-month-my-portfo": {
+    "status": "published",
+    "type": "post",
+    "source": "topic",
+    "timestamp": "2026-12-25T07:34:57.683901+00:00",
+    "title": "Everyone is fighting about open-weight versus closed models this month. My portfolio's AI runs on an open model on a free tier. Here is when I would still pay for an API",
+    "image_url": "",
+    "linkedin_post_id": "urn:li:share:7542130752524730368",
+    "topic": "Everyone is fighting about open-weight versus closed models this month. My portfolio's AI runs on an open model on a free tier. Here is when I would still pay for an API",
+    "post": "Free AI models are great until scale hits your infrastructure.\n\nEveryone is fighting over open-weight versus closed models this month while my portfolio runs entirely on a free tier. Llama 3.3 70B on Workers AI handles the chat generation, and bge-base-en-v1.5 powers the vector embeddings without a single dollar of API cost. It works surprisingly well for personal projects and keeps hosting overhead at absolute zero.\n\nYet there is a hard ceiling where free open-weight setups stop making sense for production systems. When your traffic spikes unpredictably, rate limits on free tiers turn into silent user-facing failures. If your application demands guaranteed low-latency throughput or complex reasoning that smaller weights struggle to maintain consistently, free options become a bottleneck.\n\nI still pay for commercial APIs when a product demands rock-solid reliability under heavy concurrent load. If I am building a client-facing feature where an open model's occasional hallucination or timeout damages trust, the API cost is just insurance. Free tiers are for building and bootstrapping, but production SLA guarantees require paid infrastructure.\n\n- Use open-weight models on free infrastructure to validate ideas and build personal portfolios.\n- Switch to paid APIs the moment your SLA requires predictable latency and uptime guarantees.\n- Protect your free tier with strict guards like score thresholds and context limits.\n\nWhen do you cross the line from free models to paid APIs in your own stack?\n\n#ArtificialIntelligence #SoftwareEngineering #Cloudflare #TechStack #MachineLearning\n\nFollow for more on shipping AI features in real products.",
+    "has_image": true
   }
 }
