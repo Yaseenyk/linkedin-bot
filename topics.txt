@@ -28,7 +28,6 @@
 # ---- Series T: what AI engineers are arguing about, Dec 2026 (Hacker News, 14 days to 22 Dec: open vs closed models,
 # ---- AI fatigue, API cost, prompt injection, agents, MCP, model refusals, vibe coding). Each is tied to something the author
 # ---- really built (FACTS in main.py). Refer to the debate in general words; never state facts about a specific release or company.
-Paying frontier API rates for every request is a choice: how a context cap, a free tier and one daily re-index keep my RAG endpoint at zero cost
 A prompt injection can ship inside an ordinary product update. The guards I would put in front of any RAG endpoint before it reads a single retrieved chunk
 AI agents are everywhere this month. The one rule I keep in every agent I ship: the model proposes, a human commits
 Big platforms want your agents on their MCP servers. Why I wrote mine by hand: plain TypeScript, JSON-RPC over HTTP, three tools, no SDK
